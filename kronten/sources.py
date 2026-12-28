@@ -84,13 +84,13 @@ def load_reactions(slug):
     return items
 
 
-def load_csv(path, text_col="text"):
-    """任意の CSV。attribute_ で始まる列は絞り込みの属性として group に入れる（最初の1列）。"""
+def load_csv(path, text_col="text", min_len=2):
+    """任意の CSV。min_len 字より短い声だけ落とす（前は10字未満を捨てていて、「道が暗い」のような短い意見が消えていた）。attribute_ で始まる列は絞り込みの属性として group に入れる（最初の1列）。"""
     items = []
     with open(path, encoding="utf-8-sig") as f:
         for i, r in enumerate(csv.DictReader(f)):
             t = (r.get(text_col) or "").strip()
-            if len(t) < 10:
+            if len(t) < min_len:
                 continue
             attrs = [v for k, v in r.items() if k.startswith("attribute_") and v]
             items.append({"id": f"c{i}", "text": t, "source": r.get("source") or "CSV",
